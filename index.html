@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Clima das Cidades</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f8ff; padding: 20px; }
+    h1 { text-align: center; }
+    .cidade { background: #fff; padding: 15px; margin: 10px auto; border-radius: 10px; width: 300px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .cidade h2 { margin: 0 0 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>Clima das Cidades</h1>
+  <div id="climas"></div>
+
+  <script>
+    const API_KEY = "63816ef31c3417f85f42542a07ed0fb0"; 
+    const cidades = [
+      { nome: 'São Paulo', codigo: 'Sao Paulo,BR' },
+      { nome: 'Damasco', codigo: 'Damascus,SY' },
+      { nome: 'Bangladesh', codigo: 'Dhaka,BD' }
+    ];
+
+    async function buscarClima(cidade) {
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${cidade.codigo}&units=metric&appid=${API_KEY}`;
+        const resposta = await fetch(url);
+        const data = await resposta.json();
+        return {
+          cidade: cidade.nome,
+          temperatura: data.main.temp,
+          vento: data.wind.speed,
+          maxima: data.main.temp_max,
+          minima: data.main.temp_min
+        };
+      } catch (erro) {
+        return { cidade: cidade.nome, erro: 'Não foi possível obter os dados' };
+      }
+    }
+
+    async function carregarClima() {
+      const container = document.getElementById('climas');
+      container.innerHTML = '';
+
+      for (const cidade of cidades) {
+        const dados = await buscarClima(cidade);
+        const div = document.createElement('div');
+        div.className = 'cidade';
+        if (dados.erro) {
+          div.innerHTML = `<h2>${dados.cidade}</h2><p>${dados.erro}</p>`;
+        } else {
+          div.innerHTML = `
+            <h2>${dados.cidade}</h2>
+            <p>Temperatura: ${dados.temperatura} °C</p>
+            <p>Vento: ${dados.vento} m/s</p>
+            <p>Máxima: ${dados.maxima} °C</p>
+            <p>Mínima: ${dados.minima} °C</p>
+          `;
+        }
+        container.appendChild(div);
+      }
+    }
+
+    carregarClima();
+  </script>
+</body>
+</html>
